@@ -1,0 +1,117 @@
+<div class="modal" tabindex="-1" [ngClass]="{'show d-block': visible, 'd-none': !visible}">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Entrée un véhicule</h5>
+        <button type="button" class="btn-close" (click)="onClose()"></button>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="addForm">
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label for="licensePlate" class="form-label">Plaque d'immatriculation</label>
+              <input
+                type="text"
+                class="form-control"
+                id="licensePlate"
+                formControlName="licensePlate"
+                placeholder="Ex: 1ABC123"
+                [ngClass]="{'is-invalid': submitted && !hasPlateOrChassis()}"
+              >
+            </div>
+            <div class="col-md-6">
+              <label for="chassisNumber" class="form-label">Numéro de châssis</label>
+              <input
+                type="text"
+                class="form-control"
+                id="chassisNumber"
+                formControlName="chassisNumber"
+                placeholder="Ex: WVWZZZ1KZAM293045"
+                [ngClass]="{'is-invalid': submitted && !hasPlateOrChassis()}"
+              >
+            </div>
+            <div class="col-12">
+              <div *ngIf="submitted && !hasPlateOrChassis()" class="invalid-feedback d-block">
+                Au moins un des deux champs (plaque d'immatriculation ou numéro de châssis) est requis
+              </div>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="entryDate" class="form-label">Date d'entrée</label>
+            <input
+              type="date"
+              class="form-control"
+              id="entryDate"
+              formControlName="entryDate"
+              [ngClass]="{'is-invalid': submitted && f['entryDate'].errors}"
+            >
+            <div *ngIf="submitted && f['entryDate'].errors" class="invalid-feedback">
+              <div *ngIf="f['entryDate'].errors['required']">La date d'entrée est requise</div>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="processingCode" class="form-label">Code opération</label>
+
+            <!-- Loading indicator for processing codes -->
+            <div *ngIf="loading" class="d-flex align-items-center mb-2">
+              <div class="spinner-border spinner-border-sm text-primary me-2" role="status">
+                <span class="visually-hidden">Chargement...</span>
+              </div>
+              <small>Chargement des codes opération...</small>
+            </div>
+
+            <!-- Error message for processing codes -->
+            <div *ngIf="error" class="alert alert-danger py-1 mb-2">
+              <small>{{ error }}</small>
+            </div>
+
+            <select
+              class="form-select"
+              id="processingCode"
+              formControlName="processingCode"
+              [ngClass]="{'is-invalid': submitted && f['processingCode'].errors}"
+              [disabled]="loading"
+            >
+              <option *ngFor="let code of processingCodes" [value]="code">{{ code }}</option>
+              <option *ngIf="processingCodes.length === 0 && !loading" disabled>Aucun code opération disponible</option>
+            </select>
+            <div *ngIf="submitted && f['processingCode'].errors" class="invalid-feedback">
+              <div *ngIf="f['processingCode'].errors['required']">Le code opération est requis</div>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="clientVatNumber" class="form-label">Numéro de TVA du client</label>
+            <input
+              type="text"
+              class="form-control"
+              id="clientVatNumber"
+              formControlName="clientVatNumber"
+              placeholder="Ex: BE0123456789"
+            >
+          </div>
+
+          <div class="mb-3">
+            <label for="description" class="form-label">Description </label>
+            <input
+              type="text"
+              class="form-control"
+              id="description"
+              formControlName="description"
+              placeholder="Ex: Volkswagen Golf 8 TSI"
+            >
+          </div>
+
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="onClose()">Annuler</button>
+        <button type="button" class="btn btn-primary" (click)="onSave()">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop fade show" *ngIf="visible"></div>
