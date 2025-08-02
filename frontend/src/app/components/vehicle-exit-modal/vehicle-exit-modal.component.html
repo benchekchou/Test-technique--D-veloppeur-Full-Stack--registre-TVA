@@ -1,0 +1,55 @@
+<div class="modal" tabindex="-1" [ngClass]="{'show d-block': visible, 'd-none': !visible}">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">
+          Sortie du véhicule
+          <span *ngIf="vehicle">: {{ vehicle.entryNumber || vehicle.sequenceNumber }}</span>
+        </h5>
+        <button type="button" class="btn-close" (click)="onClose()"></button>
+      </div>
+      <div class="modal-body">
+        <div *ngIf="vehicle" class="alert alert-info mb-3">
+          <strong>Véhicule sélectionné:</strong> {{ vehicle.licensePlate || vehicle.chassisNumber }}<br>
+          <strong>Date d'entrée:</strong> {{ vehicle.entryDate | date:'dd/MM/yyyy' }}<br>
+          <strong>N° TVA Client:</strong> {{ vehicle.clientVatNumber }}
+        </div>
+        <div *ngIf="!vehicle" class="alert alert-warning mb-3">
+          Aucun véhicule sélectionné. Veuillez remplir manuellement les informations de sortie.
+        </div>
+        <form [formGroup]="exitForm">
+          <div class="mb-3">
+            <label for="checkoutDate" class="form-label">Date de sortie</label>
+            <input
+              type="date"
+              class="form-control"
+              id="checkoutDate"
+              formControlName="checkoutDate"
+              [ngClass]="{'is-invalid': submitted && f['checkoutDate'].errors}"
+            >
+            <div *ngIf="submitted && f['checkoutDate'].errors" class="invalid-feedback">
+              <div *ngIf="f['checkoutDate'].errors['required']">La date de sortie est requise</div>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="checkoutNote" class="form-label">Note de sortie</label>
+            <textarea
+              class="form-control"
+              id="checkoutNote"
+              rows="3"
+              formControlName="checkoutNote"
+              placeholder="Ajoutez une note concernant la sortie du véhicule..."
+            ></textarea>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="onClose()">Cancel</button>
+        <button type="button" class="btn btn-primary" (click)="onSave()">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop fade show" *ngIf="visible"></div>
